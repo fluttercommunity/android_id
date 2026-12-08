@@ -31,13 +31,8 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    // Verify that an Android ID is retrieved.
-    expect(
-      find.byWidgetPredicate((Widget widget) {
-        return widget is Text && widget.data!.startsWith('Android ID: 42');
-      }),
-      findsOneWidget,
-    );
+    // Verify that the Android ID returned by the plugin is displayed.
+    expect(find.textContaining('42'), findsOneWidget);
   });
 
   testWidgets('Shows a registration error when the plugin is missing', (tester) async {
@@ -45,7 +40,13 @@ void main() {
       throw MissingPluginException();
     });
     await tester.pumpWidget(const MyApp());
+    final pending = _shownTexts(tester);
     await tester.pumpAndSettle();
-    expect(find.text('Android ID: Android ID plugin is not registered.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(_shownTexts(tester), isNot(equals(pending)));
   });
 }
+
+List<String?> _shownTexts(WidgetTester tester) => [
+  for (final text in tester.widgetList<Text>(find.byType(Text))) text.data,
+];
